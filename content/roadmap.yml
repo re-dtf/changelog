@@ -1,0 +1,45 @@
+# Родмап: content/roadmap.yml. Формат — в шапке src/lib/roadmap.ts и в docs/stages/4-roadmap.md.
+# Статусы по порядку жизни пункта: idea → planned → in-progress → in-dev → released.
+# Когда пункт выходит, тот же коммит, что добавляет релиз, ставит status: released и release: <версия>.
+# Пункт с draft: true виден только в dev-сервере (npm run dev); одобренный — снять draft.
+
+# Недавно вышло
+
+- id: settings-editor
+  title: Визуальный редактор настроек
+  status: released
+  themes: [redtf]
+  feature: settings-editor
+  release: 1.0.0-beta.6
+
+- id: remarks
+  title: Заметки о пользователях
+  status: released
+  themes: [redtf]
+  feature: remarks
+  release: 1.0.0-beta.5
+  draft: true
+
+- id: user-menu
+  title: Контекстное меню пользователя
+  status: released
+  release: 1.0.0-beta.5
+  draft: true
+
+- id: autoplay
+  title: Настройка автовоспроизведения видео и GIF
+  status: released
+  release: 1.0.0-beta.5
+  draft: true
+
+- id: favorite-tags
+  title: Раздел «Любимые теги» в статистике
+  status: released
+  release: 1.0.0-beta.5
+  draft: true
+
+- id: realtime
+  title: Комментарии и реакции без обновления страницы
+  status: released
+  release: 1.0.0-beta.1
+  draft: true

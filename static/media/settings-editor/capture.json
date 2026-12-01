@@ -1,0 +1,69 @@
+{
+	"app": {
+		"commit": "30deac4f",
+		"version": "1.0.0-beta.5"
+	},
+	"capturedAt": "2026-12-01",
+	"shots": {
+		"editor-canvas": {
+			"variants": {
+				"light.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#6a787d"
+				},
+				"dark.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#080809"
+				}
+			},
+			"anchors": {
+				"editor-card": {
+					"x": 6.3,
+					"y": 14.3,
+					"w": 17.3,
+					"h": 14.1
+				},
+				"editor-line": {
+					"x": 23.4,
+					"y": 16.7,
+					"w": 18.7,
+					"h": 3.1
+				},
+				"editor-before": {
+					"x": 80.7,
+					"y": 3.4,
+					"w": 2.1,
+					"h": 3.8
+				}
+			}
+		},
+		"editor-sheet": {
+			"variants": {
+				"light.mobile": {
+					"width": 786,
+					"height": 1702
+				},
+				"dark.mobile": {
+					"width": 786,
+					"height": 1702
+				}
+			}
+		},
+		"editor-hover": {
+			"variants": {
+				"light.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#6a787d"
+				},
+				"dark.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#080809"
+				}
+			}
+		}
+	}
+}

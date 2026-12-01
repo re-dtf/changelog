@@ -1,0 +1,35 @@
+{
+	"name": "redtf-changelog",
+	"private": true,
+	"version": "0.0.1",
+	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"description": "Сайт с историей изменений и планами reDTF: changelog.redtf.org",
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"test": "node --test \"src/**/*.test.ts\"",
+		"draft": "node scripts/draft.ts",
+		"placeholders": "node scripts/placeholders.ts",
+		"capture": "node scripts/capture.ts",
+		"serve": "vite build && vite preview --port 5180 --strictPort"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.1.1",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@types/node": "^26.6.6",
+		"marked": "^18.3.0",
+		"playwright": "^1.65.1",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.6",
+		"yaml": "^2.9.1"
+	}
+}

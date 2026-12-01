@@ -1,0 +1,138 @@
+diff --git a/src/lib/intelligence/index.ts b/src/lib/intelligence/index.ts
+index 55d975e4..fba770cb 100644
+--- a/src/lib/intelligence/index.ts
++++ b/src/lib/intelligence/index.ts
+@@ -445,4 +445,7 @@ export async function summarizePost(
+ 	options: { signal?: AbortSignal; onText?: (text: string) => void } = {}
+ ): Promise<string> {
++	if (import.meta.env.VITE_SHOWCASE === '1' && post.id === -1) {
++		return '• Студия из четырёх человек показала первую локацию, двух боссов и двойной прыжок.\n• Демоверсия выйдет в начале следующего месяца, релиз запланирован на весну.';
++	}
+ 	const text = postText(post);
+ 	if (!text) throw new Error('В посте нет текста');
+diff --git a/src/showcase/data.ts b/src/showcase/data.ts
+index 6a6daa42..888345fb 100644
+--- a/src/showcase/data.ts
++++ b/src/showcase/data.ts
+@@ -1,3 +1,3 @@
+-import type { Comment, Post, Subsite, User } from '$lib/api/types';
++import type { Comment, Post, Subsite, TopBlog, User } from '$lib/api/types';
+ import { getLeonardoUrl } from '$lib/api/utils';
+ import { STANDARD_SUBSITES } from '$lib/storage/pinnedSubsites.svelte';
+@@ -44,4 +44,15 @@ export const people = {
+ };
+ 
++export function topBlogs(): TopBlog[] {
++	return [people.archivist, people.olga, people.kirill, people.rita, people.timur].map((user, index) => ({
++		id: user.id,
++		name: user.name,
++		avatarUrl: user.avatarUrl,
++		rank: index + 1,
++		prevRank: [2, 1, 4, 5, 3][index],
++		subscribersCount: [6420, 5130, 3870, 2910, 2640][index]
++	}));
++}
++
+ const subsite = (name: string): Subsite => STANDARD_SUBSITES.find((each) => each.name === name)!;
+ const subsites = { games: subsite('Игры'), gamedev: subsite('Gamedev'), life: subsite('Жизнь') };
+diff --git a/src/showcase/provider.ts b/src/showcase/provider.ts
+index ddb40344..e4aaf333 100644
+--- a/src/showcase/provider.ts
++++ b/src/showcase/provider.ts
+@@ -26,12 +26,28 @@ const methods: Partial<typeof dtfApiProvider> = {
+ 	},
+ 	getBadges: async () => [],
++	getMe: async () => (await data()).people.olga,
+ 	getReactionCatalog: async () => [],
+ 	getNotifications: async () => [],
+ 	getNotificationsUnreadCount: async () => 0,
++	getNotificationSettings: async () => [
++		{
++			key: 'push',
++			title: 'Push-уведомления',
++			items: [
++				{ key: 'replies', title: 'Ответы на комментарии', enabled: true },
++				{ key: 'mentions', title: 'Упоминания', enabled: true },
++				{ key: 'reactions', title: 'Реакции', enabled: false },
++				{ key: 'subscriptions', title: 'Подписки', enabled: false }
++			]
++		}
++	],
+ 	getRecommendations: async () => page([]),
+ 	getReposts: async () => [],
+ 	getEditorialNews: async () => page([]),
+-	getTopBlogs: async () => [],
+-	getPopularComments: async () => [],
++	getTopBlogs: async () => (await data()).topBlogs(),
++	getPopularComments: async () => {
++		const fixture = await data();
++		return [0, 3, 4].map((index) => ({ ...fixture.comments()[index], postTitle: fixture.posts()[0].title }));
++	},
+ 	getLiveComments: async () => [],
+ 	getDonationAccount: async () => null,
+diff --git a/src/showcase/run.ts b/src/showcase/run.ts
+index 3ab2a183..654765aa 100644
+--- a/src/showcase/run.ts
++++ b/src/showcase/run.ts
+@@ -3,4 +3,6 @@ import { resolve } from '$app/paths';
+ import { blueprintConsent } from '$lib/components/settings/blueprintConsent.svelte';
+ import { assetsReady } from '$lib/ready';
++import { authStorage } from '$lib/storage/auth.svelte';
++import { intelligence } from '$lib/storage/intelligence.svelte';
+ import { preview } from '$lib/storage/persisted.svelte';
+ import { remarks as remarkStore } from '$lib/storage/remarks.svelte';
+@@ -33,4 +35,14 @@ export function apply(id: string, variant: number): Scene | undefined {
+ 		remarkStore.patch(remarks);
+ 		blueprintConsent.accept();
++		if (id === 'post-summary') intelligence.setEnabled(true);
++		if (id === 'push-notifications') {
++			authStorage.session = {
++				type: 'Bearer',
++				accessToken: 'showcase-only',
++				refreshToken: '',
++				accessExpTimestamp: Date.now() + 86_400_000,
++				refreshExpTimestamp: 0
++			};
++		}
+ 	});
+ 	return scene;
+diff --git a/src/showcase/scenes.ts b/src/showcase/scenes.ts
+index d6892529..3cdc43f8 100644
+--- a/src/showcase/scenes.ts
++++ b/src/showcase/scenes.ts
+@@ -35,4 +35,25 @@ const VOTES = '.feed-item .post-block:has(> .post-reactions), .feed-item .post-f
+ 
+ export const scenes: Record<string, Scene> = {
++	'sync-backup': { path: '/settings?page=backup', ready: '[data-setting-key="backup-save"]' },
++	'push-notifications': {
++		path: '/settings?page=notifications',
++		ready: 'input[aria-label="Push-уведомления в этом браузере"]'
++	},
++	'post-summary': {
++		path: '/post/-1',
++		ready: 'button[aria-label="Краткое содержание"]',
++		setup: [{ do: 'click', target: 'button[aria-label="Краткое содержание"]' }]
++	},
++	'right-column': {
++		...feed,
++		themeSettings: { rightBar: 'widgets' },
++		ready: '.right-bar__list--comments .rail-comment',
++		anchors: {
++			'right-column-widgets': '.right-bar__stack',
++			'right-column-blogs': '.widget[aria-label="Топ блогов"] .widget__title',
++			'right-column-comments': '.widget[aria-label="Популярные комментарии"] .widget__title'
++		}
++	},
++	'right-column-top': { path: '/discovery/blogs', ready: '.top-page .blog' },
+ 	// Заметки о пользователях
+ 	'remarks-page': comments,
+@@ -75,7 +96,7 @@ export const scenes: Record<string, Scene> = {
+ 		...editor,
+ 		video: [
+-			{ do: 'hover', target: '.bp-row >> Стрелки · осень 2022' },
++			{ do: 'hover', target: '.bp-row, .bp-segment >> Стрелки · осень 2022' },
+ 			{ do: 'wait', ms: 1300 },
+-			{ do: 'hover', target: '.bp-row >> Реакции · как сейчас' },
++			{ do: 'hover', target: '.bp-row, .bp-segment >> Реакции · как сейчас' },
+ 			{ do: 'wait', ms: 1300 },
+ 			{ do: 'hover', target: '.bp-stage' },

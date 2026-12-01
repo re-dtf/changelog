@@ -1,0 +1,129 @@
+{
+	"app": {
+		"commit": "39e7dda",
+		"version": "1.0.0-beta.5"
+	},
+	"capturedAt": "2026-11-24",
+	"shots": {
+		"remarks-page": {
+			"variants": {
+				"light.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#d9f5ff"
+				},
+				"dark.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#202022"
+				},
+				"light.mobile": {
+					"width": 786,
+					"height": 1702
+				},
+				"dark.mobile": {
+					"width": 786,
+					"height": 1702
+				}
+			}
+		},
+		"remarks-menu": {
+			"variants": {
+				"light.mobile": {
+					"width": 786,
+					"height": 1702
+				},
+				"dark.mobile": {
+					"width": 786,
+					"height": 1702
+				}
+			},
+			"anchors": {
+				"remark-item": {
+					"x": 4.1,
+					"y": 84.8,
+					"w": 91.9,
+					"h": 5.2
+				},
+				"remark-whom": {
+					"x": 31.6,
+					"y": 62.5,
+					"w": 36.9,
+					"h": 2.5
+				}
+			}
+		},
+		"remarks-add": {
+			"variants": {
+				"light.mobile": {
+					"width": 786,
+					"height": 1702
+				},
+				"dark.mobile": {
+					"width": 786,
+					"height": 1702
+				}
+			}
+		},
+		"remarks-off": {
+			"variants": {
+				"light.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#d9f5ff"
+				},
+				"dark.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#202022"
+				}
+			}
+		},
+		"remarks-on": {
+			"variants": {
+				"light.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#d9f5ff"
+				},
+				"dark.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#202022"
+				}
+			}
+		},
+		"remarks-views": {
+			"variants": {
+				"light.any": {
+					"width": 1136,
+					"height": 540
+				},
+				"dark.any": {
+					"width": 1136,
+					"height": 540
+				}
+			},
+			"anchors": {
+				"view-text": {
+					"x": 0,
+					"y": 0,
+					"w": 100,
+					"h": 33.3
+				},
+				"view-plain": {
+					"x": 0,
+					"y": 33.3,
+					"w": 100,
+					"h": 33.3
+				},
+				"view-dot": {
+					"x": 0,
+					"y": 66.7,
+					"w": 100,
+					"h": 33.3
+				}
+			}
+		}
+	}
+}

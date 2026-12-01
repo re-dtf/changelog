@@ -1,0 +1,31 @@
+{
+	"app": {
+		"commit": "30deac4f",
+		"version": "1.0.0-beta.5"
+	},
+	"capturedAt": "2026-12-01",
+	"shots": {
+		"push-notifications": {
+			"variants": {
+				"light.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#6c7a7f"
+				},
+				"dark.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#090909"
+				},
+				"light.mobile": {
+					"width": 786,
+					"height": 1702
+				},
+				"dark.mobile": {
+					"width": 786,
+					"height": 1702
+				}
+			}
+		}
+	}
+}

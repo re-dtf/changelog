@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafb" />
+		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#222224" />
+		<link rel="icon" type="image/svg+xml" href="%sveltekit.assets%/favicon.svg" />
+		<link rel="preload" href="%sveltekit.assets%/fonts/Roboto-Variable.woff2" as="font" type="font/woff2" crossorigin />
+		<script>
+			// Тема сайта: нет записи — как в системе. Ставится до отрисовки, чтобы не мигало.
+			// JS на сайте больше нигде нет, поэтому переключатели темы обслуживаются тоже здесь:
+			// [data-theme-set="auto|light|dark"] выбирает тему, [data-theme-toggle] перебирает по кругу
+			try {
+				const key = 'redtf-changelog:theme';
+				const root = document.documentElement;
+				const apply = (mode) => (mode === 'light' || mode === 'dark' ? (root.dataset.theme = mode) : delete root.dataset.theme);
+				apply(localStorage.getItem(key));
+				// Пришли со своей же страницы: смену страницы анимирует переход (app.css), вступительные анимации
+				// не повторяются, иначе каждый переход выглядел бы как перезагрузка
+				if (document.referrer && new URL(document.referrer).origin === location.origin) root.dataset.inSite = '';
+				let switching;
+				document.addEventListener('click', (e) => {
+					const button = e.target.closest('[data-theme-set], [data-theme-toggle]');
+					if (!button) return;
+					const current = root.dataset.theme ?? 'auto';
+					const next = button.dataset.themeSet ?? { auto: 'light', light: 'dark', dark: 'auto' }[current];
+					if (next === current) return;
+					const change = () => {
+						next === 'auto' ? localStorage.removeItem(key) : localStorage.setItem(key, next);
+						apply(next);
+					};
+					if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+					// Круг раскрывается из центра кнопки (app.css, theme-reveal)
+					const rect = button.getBoundingClientRect();
+					root.style.setProperty('--switch-x', `${rect.left + rect.width / 2}px`);
+					root.style.setProperty('--switch-y', `${rect.top + rect.height / 2}px`);
+					// Нажали снова посреди смены: браузер доигрывает прежнюю мгновенно и начинает новую.
+					// Метку снимает только последняя смена, иначе прежняя оборвала бы круг новой
+					root.dataset.themeSwitch = '';
+					const transition = (switching = document.startViewTransition(change));
+					transition.finished.finally(() => switching === transition && delete root.dataset.themeSwitch);
+				});
+			} catch {}
+		</script>
+		<!-- Ролики и «было и стало» на страницах функций (static/site.js) -->
+		<script src="%sveltekit.assets%/site.js" defer></script>
+		%sveltekit.head%
+	</head>
+	<body>
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

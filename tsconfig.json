@@ -1,0 +1,33 @@
+{
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"rewriteRelativeImportExtensions": true,
+		"allowJs": true,
+		"checkJs": true,
+		"esModuleInterop": true,
+		"forceConsistentCasingInFileNames": true,
+		"resolveJsonModule": true,
+		"skipLibCheck": true,
+		"strict": true,
+		"moduleResolution": "bundler",
+		"types": [
+			"$app/types",
+			"node"
+		],
+		"paths": {
+			"#lib/*": [
+				"./src/lib/*"
+			]
+		}
+	},
+	"include": [
+		"src",
+		"scripts",
+		"*.ts"
+	],
+	"exclude": [
+		"node_modules",
+		"build",
+		".svelte-kit"
+	]
+}

@@ -1,0 +1,45 @@
+{
+	"app": {
+		"commit": "39e7dda",
+		"version": "1.0.0-beta.5"
+	},
+	"capturedAt": "2026-11-24",
+	"shots": {
+		"user-menu": {
+			"variants": {
+				"light.desktop": {
+					"width": 484,
+					"height": 326
+				},
+				"dark.desktop": {
+					"width": 484,
+					"height": 326
+				}
+			}
+		},
+		"post-menu-groups": {
+			"variants": {
+				"light.desktop": {
+					"width": 436,
+					"height": 432
+				},
+				"dark.desktop": {
+					"width": 436,
+					"height": 432
+				}
+			}
+		},
+		"comment-os-badge": {
+			"variants": {
+				"light.any": {
+					"width": 1160,
+					"height": 304
+				},
+				"dark.any": {
+					"width": 1160,
+					"height": 304
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,491 @@
+/*
+ * Оформление в духе libadwaita, как окно настроек reDTF: боковая панель, карточки-списки с мягкими тенями.
+ * Все цвета — light-dark(): светлый и тёмный вариант рядом, тему выбирает color-scheme.
+ * Анимации — только CSS: появление, проявление при прокрутке (animation-timeline) и переходы между страницами
+ * (кросс-документные View Transitions). Где браузер их не умеет, страница просто стоит на месте
+ */
+@font-face {
+	font-family: 'Roboto';
+	src: url('/fonts/Roboto-Variable.woff2') format('woff2');
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+:root {
+	color-scheme: light dark;
+
+	--brand: light-dark(#1693e5, #4fb0f2);
+	--accent: light-dark(#1c71d8, #78aeed);
+	--accent-bg: light-dark(#1693e5, #1a7fc7);
+	--accent-tint: light-dark(rgba(22, 147, 229, 0.1), rgba(79, 176, 242, 0.16));
+
+	--window: light-dark(#fafafb, #222224);
+	--side: light-dark(#f3f3f5, #2b2b2d);
+	--side-border: light-dark(rgba(0, 0, 6, 0.07), rgba(255, 255, 255, 0.07));
+	--card: light-dark(#ffffff, #303032);
+	--glass: light-dark(rgba(255, 255, 255, 0.72), rgba(52, 52, 55, 0.72));
+	/* light-dark() принимает только цвета, поэтому тени собраны из цветов */
+	--card-shadow:
+		0 0 0 1px light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.07)),
+		0 1px 3px 1px light-dark(rgba(0, 0, 0, 0.07), rgba(0, 0, 0, 0.3)),
+		0 2px 6px 2px light-dark(rgba(0, 0, 0, 0.03), transparent);
+	--card-shadow-soft:
+		0 0 0 1px light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.07)),
+		0 1px 2px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.2));
+	--lift-shadow:
+		0 0 0 1px light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.09)),
+		0 8px 24px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.4));
+	--separator: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08));
+	--hover: light-dark(rgba(0, 0, 0, 0.035), rgba(255, 255, 255, 0.05));
+	--button: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
+	--button-hover: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.12));
+	--pill: light-dark(rgba(0, 0, 0, 0.055), rgba(255, 255, 255, 0.09));
+
+	--text: light-dark(#1e1e1e, #ffffff);
+	--muted: light-dark(#66646b, #9a9996);
+	--green: light-dark(#1b8553, #57e389);
+	--orange: light-dark(#c64600, #ffa348);
+	--purple: light-dark(#813d9c, #dc8add);
+
+	--radius: 12px;
+	--sidebar-width: 300px;
+	--text-width: 760px;
+	/* Текст, отступ и оглавление (ReleaseView) */
+	--page-width: 1072px;
+	--ease: cubic-bezier(0.2, 0, 0, 1);
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Явный выбор переключателем; без него — как в системе */
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	background: var(--window);
+	color: var(--text);
+	font: 400 15px/22px Roboto, 'Adwaita Sans', Inter, system-ui, sans-serif;
+	-webkit-font-smoothing: antialiased;
+	text-size-adjust: 100%;
+	interpolate-size: allow-keywords;
+	scroll-behavior: smooth;
+}
+
+body {
+	margin: 0;
+}
+
+a {
+	color: var(--accent);
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+code {
+	padding: 1px 5px;
+	border-radius: 6px;
+	background: var(--pill);
+	font: 500 0.9em/1 ui-monospace, 'JetBrains Mono', monospace;
+}
+
+:focus-visible {
+	outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+	outline-offset: 2px;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Подпись над группой: «Версии», «В этой версии» */
+.caption {
+	margin: 0;
+	color: var(--muted);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+/* Список-карточка (boxed-list): строки, разделённые линиями */
+.boxed-list {
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	list-style: none;
+	border-radius: var(--radius);
+	background: var(--card);
+	box-shadow: var(--card-shadow);
+}
+
+.boxed-list > li + li {
+	border-top: 1px solid var(--separator);
+}
+
+/* Строка списка как AdwActionRow и AdwExpanderRow: пункты версий и планов. При наведении и у раскрытого пункта
+   левый край подсвечивается цветом раздела (--kind) */
+.boxed-list > li {
+	position: relative;
+}
+
+.boxed-list > li::before {
+	content: '';
+	position: absolute;
+	top: 12px;
+	bottom: 12px;
+	left: 0;
+	width: 3px;
+	border-radius: 0 3px 3px 0;
+	background: var(--kind);
+	opacity: 0;
+	transform: scaleY(0.4);
+	transition:
+		opacity 200ms var(--ease),
+		transform 250ms var(--ease-out);
+}
+
+.boxed-list > li:hover::before,
+.boxed-list > li:has(details[open])::before {
+	opacity: 1;
+	transform: none;
+}
+
+.row__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	min-height: 54px;
+	padding: 15px 18px;
+	line-height: 23px;
+}
+
+.row__title {
+	flex: 1 1 280px;
+	min-width: 0;
+}
+
+.row__tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+/* Пункт с описанием раскрывается, как AdwExpanderRow */
+.row--expander > summary {
+	position: relative;
+	padding-right: 48px;
+	list-style: none;
+	cursor: pointer;
+	transition: background-color 150ms var(--ease);
+}
+
+.row--expander > summary::-webkit-details-marker {
+	display: none;
+}
+
+.row--expander > summary:hover {
+	background: var(--hover);
+}
+
+.row__chevron {
+	position: absolute;
+	top: 19px;
+	right: 18px;
+	color: var(--muted);
+	transition: transform 300ms var(--ease-out);
+}
+
+.row--expander[open] .row__chevron {
+	transform: rotate(180deg);
+}
+
+.row--expander::details-content {
+	height: 0;
+	overflow: clip;
+	opacity: 0;
+	transition:
+		height 350ms var(--ease-out),
+		opacity 300ms var(--ease),
+		content-visibility 350ms allow-discrete;
+}
+
+.row--expander[open]::details-content {
+	height: auto;
+	opacity: 1;
+}
+
+/* Подсветка заголовка при наведении не прилипает к тексту описания: между ними воздух */
+.row__body {
+	padding: 8px 18px 18px;
+	color: var(--muted);
+	line-height: 1.55;
+}
+
+/* Кнопки-пилюли: suggested-action и обычная */
+.pill-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 40px;
+	padding: 0 20px;
+	border-radius: 999px;
+	background: var(--button);
+	color: var(--text);
+	font-weight: 700;
+	white-space: nowrap;
+	transition:
+		background-color 150ms var(--ease),
+		transform 150ms var(--ease);
+}
+
+.pill-button:hover {
+	background: var(--button-hover);
+	text-decoration: none;
+}
+
+.pill-button:active {
+	transform: scale(0.97);
+}
+
+.pill-button.suggested {
+	background: var(--accent-bg);
+	color: #fff;
+}
+
+.pill-button.suggested:hover {
+	background: color-mix(in srgb, var(--accent-bg) 88%, black);
+}
+
+.pill-button svg {
+	width: 16px;
+	height: 16px;
+}
+
+/* Метка: тема, платформа, канал */
+.tag {
+	display: inline-flex;
+	align-items: center;
+	height: 22px;
+	padding: 0 9px;
+	border-radius: 999px;
+	background: var(--pill);
+	color: var(--muted);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.tag.accent {
+	background: var(--accent-tint);
+	color: var(--accent);
+}
+
+/* Цвет вида раздела: им красятся значок, счётчик и точка */
+[data-kind] {
+	--kind: var(--muted);
+}
+
+[data-kind='new'] {
+	--kind: var(--accent);
+}
+
+[data-kind='improved'] {
+	--kind: var(--green);
+}
+
+[data-kind='fixed'] {
+	--kind: var(--orange);
+}
+
+[data-kind='internal'] {
+	--kind: var(--purple);
+}
+
+/* Текст из Markdown */
+.prose > :first-child {
+	margin-top: 0;
+}
+
+.prose > :last-child {
+	margin-bottom: 0;
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+	margin: 0 0 10px;
+}
+
+.prose ul,
+.prose ol {
+	padding-left: 22px;
+}
+
+.prose img,
+.prose video {
+	max-width: 100%;
+	border-radius: 8px;
+}
+
+/* Снимки и ролики в двух вариантах: виден тот, что совпадает с темой сайта (переключатель или система) */
+:root[data-theme='dark'] .only-light,
+:root[data-theme='light'] .only-dark {
+	display: none !important;
+}
+
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme]) .only-dark {
+		display: none !important;
+	}
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .only-light {
+		display: none !important;
+	}
+}
+
+/* Подложка рендера: мягкий градиент акцента, снимок в рамке по центру (src/lib/media) */
+.plate {
+	overflow: hidden;
+	border-radius: 24px;
+	background:
+		radial-gradient(70% 90% at 15% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+		color-mix(in srgb, var(--accent) 5%, var(--side));
+	box-shadow: inset 0 0 0 1px var(--side-border);
+}
+
+.plate__content {
+	margin: 0 auto;
+	padding: clamp(16px, 5%, 40px) 0;
+}
+
+.plate--desktop .plate__content {
+	width: 88%;
+}
+
+.plate--mobile .plate__content {
+	width: min(300px, 46%);
+}
+
+.plate--any .plate__content {
+	width: 86%;
+}
+
+/* Появление при загрузке: элементы всплывают по очереди, порядок задаёт --i */
+.rise {
+	animation: rise 700ms var(--ease-out) calc(var(--i, 0) * 70ms) both;
+}
+
+/* Вступительные анимации (.rise и всё с классом .entrance) — только при входе на сайт.
+   При переходе между своими страницами (data-in-site ставит app.html) движение даёт сам переход */
+:root[data-in-site] :is(.rise, .entrance) {
+	animation: none;
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+}
+
+/* Проявление при прокрутке: элемент въезжает, когда показывается из-под края окна */
+@supports (animation-timeline: view()) {
+	.reveal {
+		animation: reveal linear both;
+		animation-timeline: view();
+		animation-range: entry 0% entry 70%;
+	}
+
+	@keyframes reveal {
+		from {
+			opacity: 0;
+			transform: translateY(18px) scale(0.985);
+		}
+	}
+}
+
+/* Переходы между страницами без JS: панели остаются на месте, содержимое сменяется,
+   номер версии перетекает из списка в заголовок (view-transition-name задают сами компоненты) */
+@view-transition {
+	navigation: auto;
+}
+
+/* Страницы перетекают друг в друга: старая гаснет и новая проявляется с одной скоростью и кривой. Браузер складывает
+   их режимом plus-lighter, и при равных кривых сумма всегда непрозрачна — без провала и мигания фона на стыке */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 300ms;
+	animation-timing-function: var(--ease);
+}
+
+::view-transition-group(*) {
+	animation-duration: 450ms;
+	animation-timing-function: var(--ease-out);
+}
+
+/* Слой перехода не ловит клики: их получает сама страница под ним (переключатель темы во время смены темы) */
+::view-transition {
+	pointer-events: none;
+}
+
+/* Смена темы: новая тема раскрывается кругом от кнопки (скрипт в app.html ставит data-theme-switch и координаты).
+   На время смены у элементов нет своих имён, иначе они сменились бы отдельно от круга */
+:root[data-theme-switch] * {
+	view-transition-name: none !important;
+}
+
+:root[data-theme-switch]::view-transition-old(root) {
+	animation: none;
+}
+
+:root[data-theme-switch]::view-transition-new(root) {
+	animation: theme-reveal 650ms var(--ease) both;
+}
+
+@keyframes theme-reveal {
+	from {
+		clip-path: circle(0 at var(--switch-x, 50%) var(--switch-y, 50%));
+	}
+
+	to {
+		clip-path: circle(150vmax at var(--switch-x, 50%) var(--switch-y, 50%));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	::before,
+	::after {
+		animation: none !important;
+		transition: none !important;
+	}
+
+	@view-transition {
+		navigation: none;
+	}
+}

@@ -1,0 +1,55 @@
+{
+	"app": {
+		"commit": "30deac4f",
+		"version": "1.0.0-beta.5"
+	},
+	"capturedAt": "2026-12-01",
+	"shots": {
+		"right-column": {
+			"variants": {
+				"light.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#d9f5ff"
+				},
+				"dark.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#202022"
+				}
+			},
+			"anchors": {
+				"right-column-widgets": {
+					"x": 80,
+					"y": 6.7,
+					"w": 18.8,
+					"h": 84
+				},
+				"right-column-blogs": {
+					"x": 81.3,
+					"y": 9.8,
+					"w": 16.3,
+					"h": 2.7
+				},
+				"right-column-comments": {
+					"x": 81.3,
+					"y": 39.8,
+					"w": 16.3,
+					"h": 2.7
+				}
+			}
+		},
+		"right-column-top": {
+			"variants": {
+				"light.mobile": {
+					"width": 786,
+					"height": 1702
+				},
+				"dark.mobile": {
+					"width": 786,
+					"height": 1702
+				}
+			}
+		}
+	}
+}
