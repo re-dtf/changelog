@@ -4,7 +4,7 @@ tagline: Топ блогов, популярные комментарии или
 since: 1.0.0-beta.6
 themes: [redtf]
 try: /discovery/blogs
-order: 13
+listed: false
 media:
   - kind: stage
     desktop: right-column

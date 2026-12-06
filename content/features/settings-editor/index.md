@@ -4,7 +4,7 @@ tagline: Настройки вокруг живого образца — сра�
 since: 1.0.0-beta.6
 themes: [redtf]
 try: /settings
-order: 10
+weight: 60
 media:
   - kind: stage
     desktop: editor-canvas

@@ -4,7 +4,7 @@ tagline: Уведомления об ответах, реакциях и под�
 since: 1.0.0-beta.6
 platforms: [web, android]
 try: /settings?page=notifications
-order: 14
+weight: 40
 media:
   - kind: stage
     desktop: push-notifications

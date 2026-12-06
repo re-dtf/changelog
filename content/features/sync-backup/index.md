@@ -3,7 +3,7 @@ title: Синхронизация и резервные копии
 tagline: Настройки и данные можно перенести на другое устройство или сохранить в файл.
 since: 1.0.0-beta.6
 try: /settings?page=backup
-order: 11
+weight: 40
 media:
   - kind: stage
     desktop: sync-backup

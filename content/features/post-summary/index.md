@@ -3,7 +3,7 @@ title: Краткое содержание постов
 tagline: Кнопка «Кратко» показывает основные мысли поста прямо под заголовком.
 since: 1.0.0-beta.6
 try: /settings?page=intelligence
-order: 12
+weight: 80
 media:
   - kind: stage
     desktop: post-summary

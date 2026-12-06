@@ -3,7 +3,7 @@ title: Заметки о пользователях
 tagline: Личные пометки рядом с именем. Видите их только вы.
 since: 1.0.0-beta.5
 themes: [redtf]
-order: 20
+weight: 100
 media:
   - kind: stage
     desktop: remarks-page
