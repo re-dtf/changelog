@@ -1,6 +1,6 @@
 import { marked, type Token, type Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
-import { channelOf, type Channel } from './version.ts';
+import { channelOf, isHotfix, type Channel } from './version.ts';
 
 /*
  * Файл релиза — content/releases/<версия>.md: метаданные в начале, затем Markdown.
@@ -151,4 +151,9 @@ function parseItem(item: Tokens.ListItem): ReleaseItem {
 
 function render(tokens: Token[]): string {
 	return tokens.length ? marked.parser(tokens) : '';
+}
+
+/** Последняя основная версия (без hotfix) из отсортированного по новизне списка */
+export function latestOf(releases: readonly Release[]): Release | undefined {
+	return releases.find((r) => !isHotfix(r.version)) ?? releases[0];
 }

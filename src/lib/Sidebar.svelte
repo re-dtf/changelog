@@ -3,12 +3,12 @@
 	import { page } from '$app/state';
 	import Icon from './Icon.svelte';
 	import Logo from './Logo.svelte';
-	import { APP_URL, formatDate, releases } from './releases.ts';
+	import { APP_URL, formatDate, latestRelease, releases } from './releases.ts';
 	import { splitVersion } from './version.ts';
 
 	// Боковая панель как navigation-sidebar libadwaita: разделы сверху, лента версий, внизу тема и выход в клиент.
 	// trailingSlash: 'always', а resolve() слеш не добавляет — без него Pages отвечал бы редиректом
-	const current = $derived(page.route.id === '/' ? releases[0]?.version : page.params.version);
+	const current = $derived(page.route.id === '/' ? latestRelease?.version : page.params.version);
 </script>
 
 <aside class="sidebar">

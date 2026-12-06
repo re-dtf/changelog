@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRelease } from './release.ts';
+import { latestOf, parseRelease } from './release.ts';
 
 test('релиз разбирается на вступление, разделы, метки и описания', () => {
 	const release = parseRelease(
@@ -90,4 +90,13 @@ github: false
 	assert.equal(first.feature, 'remarks');
 	assert.deepEqual(first.tags, ['redtf']);
 	assert.equal(second.feature, undefined);
+});
+
+test('последняя версия пропускает хотфиксы и берёт последнюю основную', () => {
+	const hotfix = parseRelease('1.0.0-beta.6.hotfix.1', '---\ndate: 2026-12-01\n---\n');
+	const beta6 = parseRelease('1.0.0-beta.6', '---\ndate: 2026-12-01\n---\n');
+	const beta5 = parseRelease('1.0.0-beta.5', '---\ndate: 2026-11-23\n---\n');
+	assert.equal(latestOf([hotfix, beta6, beta5])?.version, '1.0.0-beta.6');
+	assert.equal(latestOf([hotfix])?.version, '1.0.0-beta.6.hotfix.1');
+	assert.equal(latestOf([]), undefined);
 });

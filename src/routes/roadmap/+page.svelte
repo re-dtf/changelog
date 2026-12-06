@@ -4,12 +4,12 @@
 	import Seo from '#lib/Seo.svelte';
 	import { planGroups } from '#lib/plans';
 	import { TAG_LABELS } from '#lib/release';
-	import { releases } from '#lib/releases';
+	import { latestRelease } from '#lib/releases';
 	import type { RoadmapItem, Status } from '#lib/roadmap';
 	import { nextVersion, splitVersion } from '#lib/version';
 
-	const next = planGroups.some(({ status }) => status.id === 'in-dev')
-		? splitVersion(nextVersion(releases[0].version))
+	const next = latestRelease && planGroups.some(({ status }) => status.id === 'in-dev')
+		? splitVersion(nextVersion(latestRelease.version))
 		: undefined;
 	const ICONS: Record<Status, IconName> = { 'in-dev': 'sparkles', 'in-progress': 'code', planned: 'roadmap', idea: 'other', released: 'commits' };
 </script>

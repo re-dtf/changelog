@@ -7,6 +7,11 @@ export function channelOf(version: string): Channel {
 	return 'stable';
 }
 
+/** Хотфиксы (`1.0.0-beta.6.hotfix.1`) не считаются основной версией на главной */
+export function isHotfix(version: string): boolean {
+	return /(?:^|[.-])hotfix(?:[.\d-]|$)/i.test(version);
+}
+
 /** Сравнение по semver: числа по порядку, версия без суффикса старше любой своей предварительной */
 export function compareVersions(a: string, b: string): number {
 	const [coreA, preA] = split(a);

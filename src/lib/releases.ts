@@ -1,5 +1,5 @@
 import { dev } from '$app/env';
-import { parseRelease, type Release, type ReleaseSection, type SectionKind } from './release.ts';
+import { latestOf, parseRelease, type Release, type ReleaseSection, type SectionKind } from './release.ts';
 import { captureOf, existing, featureBySlug } from './features.ts';
 import { mediaPath } from './feature.ts';
 import { compareVersions } from './version.ts';
@@ -11,6 +11,9 @@ export const releases: Release[] = Object.entries(files)
 	.map(([path, source]) => parseRelease(path.slice(path.lastIndexOf('/') + 1, -3), source))
 	.filter((r) => dev || !r.draft)
 	.sort((a, b) => compareVersions(b.version, a.version));
+
+/** Последняя основная версия (без hotfix) — для главной и расчёта следующей версии */
+export const latestRelease = latestOf(releases);
 
 const unknown = releases.flatMap((r) =>
 	[...r.highlights, ...r.sections.flatMap((s) => s.items.flatMap((item) => item.feature ?? []))]

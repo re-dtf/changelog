@@ -4,9 +4,10 @@
 	import ReleaseView from '#lib/ReleaseView.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import Timeline from '#lib/Timeline.svelte';
-	import { releases } from '#lib/releases';
+	import { latestRelease, releases } from '#lib/releases';
 
-	const [latest, ...earlier] = releases;
+	const latest = latestRelease;
+	const earlier = latest ? releases.slice(releases.indexOf(latest) + 1) : [];
 	const EARLIER_SHOWN = 3;
 </script>
 
