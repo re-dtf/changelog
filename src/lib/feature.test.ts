@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mediaProblems, parseFeature, type Capture } from './feature.ts';
+import { compareFeatures, mediaProblems, parseFeature, type Capture } from './feature.ts';
 
 const SOURCE = `---
 title: Заметки о пользователях
@@ -50,7 +50,8 @@ test('функция разбирается: поля, медиа по вида�
 	assert.equal(feature.title, 'Заметки о пользователях');
 	assert.deepEqual(feature.themes, ['redtf']);
 	assert.deepEqual(feature.platforms, []);
-	assert.equal(feature.order, 100);
+	assert.equal(feature.weight, 0);
+	assert.equal(feature.listed, true);
 	assert.deepEqual(
 		feature.media.map((m) => [m.kind, 'device' in m ? m.device : '-']),
 		[['stage', '-'], ['focus', 'mobile'], ['video', 'any']]
@@ -58,6 +59,28 @@ test('функция разбирается: поля, медиа по вида�
 	assert.equal(feature.body, '<p>Как <strong>пользоваться</strong>.</p>\n');
 	assert.throws(() => parseFeature('x', SOURCE.replace('title: Заметки о пользователях\n', '')), /нет поля «title»/);
 	assert.throws(() => parseFeature('x', SOURCE.replace('kind: video', 'kind: gif')), /media\[2\]\.kind: gif/);
+	assert.throws(() => parseFeature('x', SOURCE.replace('themes: [redtf]', 'themes: [redtf]\nweight: много')), /weight должен быть числом/);
+	assert.throws(() => parseFeature('x', SOURCE.replace('themes: [redtf]', 'themes: [redtf]\nlisted: "no"')), /listed должен быть true или false/);
+
+	const unlisted = parseFeature('x', SOURCE.replace('themes: [redtf]', 'themes: [redtf]\nlisted: false\nweight: 50'));
+	assert.equal(unlisted.listed, false);
+	assert.equal(unlisted.weight, 50);
+});
+
+test('функции сортируются по убыванию веса, затем по свежести версии', () => {
+	const make = (slug: string, since: string, weight?: number) =>
+		parseFeature(slug, SOURCE.replace('since: 1.0.0-beta.5', `since: ${since}${weight !== undefined ? `\nweight: ${weight}` : ''}`));
+	const sorted = [
+		make('sync-backup', '1.0.0-beta.6', 40),
+		make('settings-editor', '1.0.0-beta.6', 60),
+		make('remarks', '1.0.0-beta.5', 100),
+		make('push-notifications', '1.0.0-beta.6', 40),
+		make('extra', '1.0.0-beta.6')
+	].sort(compareFeatures);
+	assert.deepEqual(
+		sorted.map((f) => f.slug),
+		['remarks', 'settings-editor', 'push-notifications', 'sync-backup', 'extra']
+	);
 });
 
 test('медиа проверяются по capture.json и файлам', () => {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import FeatureCard from '#lib/FeatureCard.svelte';
 	import Seo from '#lib/Seo.svelte';
-	import { features } from '#lib/features';
+	import { listedFeatures } from '#lib/features';
 </script>
 
 <Seo title="Функции re:DTF" description="Что умеет re:DTF — неофициальный клиент DTF: заметные функции с примерами, где их найти и с какой версии они есть." />
@@ -14,7 +14,7 @@
 	</header>
 
 	<ul class="grid">
-		{#each features as feature, i (feature.slug)}
+		{#each listedFeatures as feature, i (feature.slug)}
 			<li class="rise" style:--i={3 + i}><FeatureCard {feature} /></li>
 		{/each}
 	</ul>

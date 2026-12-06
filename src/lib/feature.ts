@@ -1,5 +1,6 @@
 import { marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
+import { compareVersions } from './version.ts';
 
 /*
  * Функция витрины — content/features/<slug>/index.md: метаданные в начале, ниже необязательный длинный текст в Markdown.
@@ -50,7 +51,10 @@ export interface Feature {
 	platforms: string[];
 	/** Путь в клиенте для кнопки «Попробовать» */
 	try?: string;
-	order: number;
+	/** Вес для ранжирования в разделе «Функции»: больше — выше */
+	weight: number;
+	/** Показывать ли в разделе «Функции» (false — доступна только по ссылкам из версий) */
+	listed: boolean;
 	/** Первый элемент — всегда `stage`: он идёт в карточку и в заголовок страницы */
 	media: Media[];
 	/** HTML длинного описания, пустая строка — описания нет */
@@ -122,6 +126,9 @@ export function parseFeature(slug: string, source: string): Feature {
 	});
 	if (media[0]?.kind !== 'stage') fail('первым в media должен идти кадр stage');
 
+	if (meta.weight !== undefined && (typeof meta.weight !== 'number' || Number.isNaN(meta.weight))) fail('weight должен быть числом');
+	if (meta.listed !== undefined && typeof meta.listed !== 'boolean') fail('listed должен быть true или false');
+
 	return {
 		slug,
 		title: text(meta.title, 'title'),
@@ -130,10 +137,16 @@ export function parseFeature(slug: string, source: string): Feature {
 		themes: meta.themes ?? [],
 		platforms: meta.platforms ?? [],
 		try: meta.try,
-		order: meta.order ?? 100,
+		weight: meta.weight ?? 0,
+		listed: meta.listed !== false,
 		media,
 		body: body.trim() ? marked.parse(body, { async: false }) : ''
 	};
+}
+
+/** Сортировка витрины: больший вес выше, при равном — новее версия, затем по slug */
+export function compareFeatures(a: Feature, b: Feature): number {
+	return b.weight - a.weight || compareVersions(b.since, a.since) || a.slug.localeCompare(b.slug);
 }
 
 /** Какие снимки нужны элементу медиа: имя, устройство и ролик ли это */

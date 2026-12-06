@@ -1,5 +1,4 @@
-import { compareVersions } from './version.ts';
-import { mediaProblems, parseFeature, type Capture, type Device, type Feature, type Rect, type Scheme } from './feature.ts';
+import { compareFeatures, mediaProblems, parseFeature, type Capture, type Device, type Feature, type Rect, type Scheme } from './feature.ts';
 
 const files = import.meta.glob<string>('/content/features/*/index.md', { query: '?raw', import: 'default', eager: true });
 const captures = import.meta.glob<Capture>('/static/media/*/capture.json', { import: 'default', eager: true });
@@ -13,10 +12,13 @@ export const existing = new Set(
 const slugOf = (path: string) => path.split('/').at(-2)!;
 const captureBySlug = new Map(Object.entries(captures).map(([path, capture]) => [slugOf(path), capture]));
 
-/** Все функции по порядку витрины: `order`, затем новые выше */
+/** Все функции по весу, затем новые выше */
 export const features: Feature[] = Object.entries(files)
 	.map(([path, source]) => parseFeature(slugOf(path), source))
-	.sort((a, b) => a.order - b.order || compareVersions(b.since, a.since));
+	.sort(compareFeatures);
+
+/** Функции для глобального раздела «Функции» */
+export const listedFeatures: Feature[] = features.filter((f) => f.listed);
 
 // Нет файла или якоря — сборка падает со списком, а не рисует пустое место
 const problems = features.flatMap((f) => mediaProblems(f, captureBySlug.get(f.slug), existing));
