@@ -1,0 +1,57 @@
+{
+	"app": {
+		"commit": "f18b3ac0",
+		"version": "1.0.0-beta.6.hotfix.1"
+	},
+	"capturedAt": "2026-12-07",
+	"shots": {
+		"comment-collage": {
+			"variants": {
+				"light.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#d9f5ff"
+				},
+				"dark.desktop": {
+					"width": 3200,
+					"height": 1800,
+					"chrome": "#202022"
+				},
+				"light.mobile": {
+					"width": 786,
+					"height": 1702
+				},
+				"dark.mobile": {
+					"width": 786,
+					"height": 1702
+				}
+			},
+			"anchors": {
+				"collage-editor": {
+					"x": 32,
+					"y": 19,
+					"w": 36,
+					"h": 33.9
+				},
+				"collage-split": {
+					"x": 32,
+					"y": 37.7,
+					"w": 16.2,
+					"h": 2.4
+				},
+				"collage-grip": {
+					"x": 32.3,
+					"y": 23.1,
+					"w": 1.5,
+					"h": 2.7
+				},
+				"collage-menu": {
+					"x": 36.8,
+					"y": 48.9,
+					"w": 2,
+					"h": 3.6
+				}
+			}
+		}
+	}
+}

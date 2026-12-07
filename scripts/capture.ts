@@ -21,6 +21,7 @@ import { anchorsOf, mediaPath, parseFeature, shotsOf, type Capture, type Device,
 /** Шаг и сцена — как в src/showcase/types.ts клиента (то, что скрипт из них читает) */
 type Step =
 	| { do: 'click' | 'rightclick' | 'hover' | 'longpress'; target: string }
+	| { do: 'attach'; target: string; files: string[] }
 	| { do: 'type'; text: string }
 	| { do: 'press'; key: string }
 	| { do: 'scroll'; px?: number; target?: string }
@@ -314,6 +315,9 @@ async function prepare(page: Page, steps: Step[] = []) {
 				break;
 			case 'longpress':
 				await longpress(page, await center(page, step.target), (ms) => page.clock.runFor(ms));
+				break;
+			case 'attach':
+				await locate(page, step.target).setInputFiles(step.files.map((f) => join(app, 'src/showcase', f)));
 				break;
 			case 'type':
 				await page.keyboard.type(step.text);
